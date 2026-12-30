@@ -66,7 +66,7 @@ Typically we would show lists `6 5 4 3 2` in kantui etc.
 
 From there you can now add any existing data you want to keep.  If you have an existing v0.2 tm instance...
 
-1. Load all data from existing instance `curl http://taskmasterv02/tasks/?mode=all > taskmaster-v0.2-tasks.json`
+1. Export all tasks (including closed tasks) from the v2 instance with `./tm2.py -a http://taskmasterv02/ export -f taskmaster-v0.2-tasks.json`. Omit `-f` to print the JSON array to stdout.
 2. Convert to CSV via `mlr --j2c cat taskmaster-v0.2-tasks.json > taskmaster-v0.2-tasks.csv`
 3. Play with it in your favorite spreadsheet editor
 4. Import via newtasks stdin to appropriate lists `./kancli.py add --category-id 1 --list-id 1 < tasks.txt`

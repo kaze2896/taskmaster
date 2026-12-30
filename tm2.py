@@ -3,9 +3,11 @@
 """A basic CLI Client for TaskMaster"""
 
 import datetime
+import json
 import os
 import click
 import inquirer
+from requests import RequestException
 import tmclilib
 
 
@@ -283,6 +285,19 @@ def execute(ctx):
 def all_tasks(ctx):
     """Interact with all tasks, including closed"""
     mainloop(ctx.obj['API'], mode='all')
+
+@cli.command()
+@click.pass_context
+@click.option('-f', '--file', type=click.File('w', encoding='utf-8', lazy=True),
+              default='-', help='Write JSON to a file instead of stdout.')
+def export(ctx, file):
+    """Export all tasks, including closed tasks, as a JSON array."""
+    try:
+        tasks = ctx.obj['API'].all_tasks(mode='all')
+    except RequestException as exc:
+        raise click.ClickException(str(exc)) from exc
+    data = [task.export() for task in tasks]
+    click.echo(json.dumps(data, indent=2, ensure_ascii=False), file=file)
 
 @cli.command()
 @click.pass_context
